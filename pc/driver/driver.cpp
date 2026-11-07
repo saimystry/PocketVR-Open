@@ -311,9 +311,9 @@ class Provider final : public vr::IServerTrackedDeviceProvider {
             state_->haptic_owner.store(!input.active ? 0U : input_arbiter_.owner() == 1 ?
                 (input.gamepad ? 1U : 0U) : 2U);
             if (left_) left_->update(head, input, state_->controller_tracking[0].read(),
-                state_->controller_override[0].load(), state_->prediction_ms.load(), state_->recenter_yaw.load());
+                state_->controller_override[0].load(), state_->prediction_ms.load(), state_->origin_yaw());
             if (right_) right_->update(head, input, state_->controller_tracking[1].read(),
-                state_->controller_override[1].load(), state_->prediction_ms.load(), state_->recenter_yaw.load());
+                state_->controller_override[1].load(), state_->prediction_ms.load(), state_->origin_yaw());
         });
     }
     bool ShouldBlockStandbyMode() override {

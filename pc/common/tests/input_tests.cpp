@@ -26,6 +26,8 @@ TEST(PhoneControls, PresetsCustomBindingsDeadzoneAndInactiveAlwaysRelease) {
     raw.buttons=(1U<<4)|(1U<<5)|(1U<<15);
     mapped=map_input(raw,input_preset("playstation"));
     EXPECT_TRUE(mapped.hands[0].grip); EXPECT_TRUE(mapped.hands[1].grip); EXPECT_TRUE(mapped.recenter);
+    raw.buttons=1U<<10;
+    for (const auto *preset : {"xbox","playstation"}) EXPECT_TRUE(map_input(raw,input_preset(preset)).recenter);
     InputMapping custom{}; custom[0]=InputAction::right_menu; raw.buttons=1;
     EXPECT_TRUE(map_input(raw,custom).hands[1].menu);
     raw.gamepad=false; raw.buttons=1U<<13;

@@ -34,7 +34,8 @@ Under **Display**, choose **No headset (single view)** to play without a headset
 | The phone can't reach the PC | Make sure SteamVR is running. Then open **Help** on the PC and click **Repair firewall**. |
 | The picture stays black | Open **Help** on the PC and click **Restart SteamVR**. |
 | The phone says it's a different PC | On the phone, open **Settings** and tap **Forget this PC**. |
-| The view drifts or points the wrong way | Press **Ctrl+Alt+R** on the PC keyboard, or **Back** on an Xbox pad. You can also click **Recenter view** on the PC, tap **Recenter** on the phone, or double tap the screen in VR. |
+| The view drifts or points the wrong way | Press **Volume up** on the phone, **Ctrl+Alt+R** on the PC keyboard, or **Back** on an Xbox pad. You can also click **Recenter view** on the PC, tap **Recenter** on the phone, or double tap the screen in VR. |
+| The view is still off to one side after recentering | First use the game's own reset view control, because a game can keep its own forward direction. If it persists, check the phone sits in the middle of the headset tray, then set **View centre shift** on the PC. Use a positive value if you have to look right, and a negative value if you have to look left. |
 | The picture looks blocky | On the PC, open **Settings** and choose **Sharp**. On USB, raise **Highest bitrate** under **Advanced settings**. |
 
 To ask for help, open **Help** on the PC and click **Save a support file**.

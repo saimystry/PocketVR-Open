@@ -368,7 +368,7 @@
         },
         "yaw_correction": {
           "type": "string",
-          "default": "slow_autocenter",
+          "default": "off",
           "enum": [
             "off",
             "magnetometer",
@@ -403,6 +403,12 @@
           "minimum": 0.2,
           "maximum": 2.5,
           "description": "Virtual eye height above the SteamVR floor for 3DoF tracking. External positioned tracking preserves its supplied position."
+        },
+        "view_yaw_offset_deg": {
+          "type": "number",
+          "minimum": -45,
+          "maximum": 45,
+          "default": 0
         }
       },
       "required": [
@@ -411,7 +417,8 @@
         "yaw_correction",
         "max_prediction_ms",
         "prediction_ms",
-        "eye_height_m"
+        "eye_height_m",
+        "view_yaw_offset_deg"
       ]
     },
     "reprojection": {
@@ -647,7 +654,7 @@
             "right_pad",
             "recenter"
           ],
-          "default": "right_trigger"
+          "default": "recenter"
         },
         "bind_volume_down": {
           "type": "string",

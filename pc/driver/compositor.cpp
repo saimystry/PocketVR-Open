@@ -315,7 +315,7 @@ void Compositor::SubmitLayer(const SubmitLayerPerEye_t (&eyes)[2]) {
             layer.bounds[eye] = bounds;
         }
         layer.pose = eyes[0].mHmdPose;
-        layer.tracking_origin_yaw = state_.recenter_yaw.load();
+        layer.tracking_origin_yaw = state_.origin_yaw();
         layer.submitted_ns = monotonic_ns();
         (void)orientation(layer.pose);
         layers_[layer_count_++] = std::move(layer);
@@ -553,7 +553,7 @@ nlohmann::json Compositor::diagnostics() const {
     }
     const auto sensor = state_.head.read().pose.orientation;
     return {{"ok", true}, {"eyes", result},
-            {"tracking_origin_yaw_rad", state_.recenter_yaw.load()},
+            {"tracking_origin_yaw_rad", state_.origin_yaw()},
             {"sensor_orientation", {sensor.x, sensor.y, sensor.z, sensor.w}}};
 }
 } // namespace pocketvr::driver

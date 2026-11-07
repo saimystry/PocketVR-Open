@@ -53,10 +53,11 @@
   "tracking": {
     "fusion": "gyro_accel",
     "rate_hz": 400,
-    "yaw_correction": "slow_autocenter",
+    "yaw_correction": "off",
     "max_prediction_ms": 80,
     "prediction_ms": "auto",
-    "eye_height_m": 1.65
+    "eye_height_m": 1.65,
+    "view_yaw_offset_deg": 0
   },
   "reprojection": {
     "enabled": true
@@ -77,7 +78,7 @@
     "bind_right_stick": "right_pad",
     "bind_start": "system",
     "bind_select": "recenter",
-    "bind_volume_up": "right_trigger",
+    "bind_volume_up": "recenter",
     "bind_volume_down": "right_grip",
     "bind_touch_left": "left_trigger",
     "bind_touch_right": "right_trigger",

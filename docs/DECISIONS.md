@@ -426,3 +426,5 @@ The load guard cut to 45 fps above 90% of a frame and needed under 80% of the ne
 Steam ignored its launch link for a while after SteamVR closed, so Restart SteamVR now starts SteamVR's own launcher, found through OpenVR's paths file, about six seconds after it closes. The Steam link is the fallback.
 
 Locked High is a built-in profile that fixes bitrate at 100 Mbps and resolution at 2160x1080 with automatic changes off.
+
+Volume up recenters in the gamepad presets, because the phone is sealed in the headset during play. Slow yaw autocentre is now off by default: after 10 seconds of stillness it pulled the phone's yaw towards its own zero at about 7 degrees a minute, which moved a recenter made on the PC. `tracking.view_yaw_offset_deg` is a saved shift for an offset PocketVR cannot see, such as a game's own forward direction or a phone sitting to one side of the tray. It is added to the recenter yaw, so recentering keeps it.

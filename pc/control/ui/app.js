@@ -45,9 +45,10 @@ const friendly = {
   'display.edge_mode': ['Picture edges', 'What shows past the edge of the image'],
   'tracking.fusion': ['Head tracking method', ''],
   'tracking.rate_hz': ['Tracking rate (Hz)', ''],
-  'tracking.yaw_correction': ['Drift correction', 'Keeps forward pointing forward'],
+  'tracking.yaw_correction': ['Drift correction', 'Off keeps your recentered view fixed. Auto-centre slowly moves it while the headset is still'],
   'tracking.max_prediction_ms': ['Maximum prediction (ms)', ''],
   'tracking.prediction_ms': ['Prediction', 'Number in ms, or auto'],
+  'tracking.view_yaw_offset_deg': ['View centre shift', 'If recentering leaves you looking off to one side, set how far. Positive if you have to look right'],
   'tracking.eye_height_m': ['Eye height (m)', 'Your height in VR, seated or standing'],
   'reprojection.enabled': ['Smooth head movement', 'Keeps turning smooth when frames are late'],
   'pacing.target_lead_ms': ['Frame timing lead (ms)', ''],
@@ -174,6 +175,7 @@ const sliderViews = {
   'lens.fov_left_deg': { unit: '\u00b0', step: 1 }, 'lens.fov_right_deg': { unit: '\u00b0', step: 1 },
   'lens.fov_bottom_deg': { unit: '\u00b0', step: 1 }, 'lens.fov_top_deg': { unit: '\u00b0', step: 1 },
   'tracking.eye_height_m': { unit: ' m', step: 0.01 },
+  'tracking.view_yaw_offset_deg': { unit: '\u00b0', step: 1 },
 };
 function slider(key, spec, value, apply) {
   const view = sliderViews[key] || {};

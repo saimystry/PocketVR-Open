@@ -40,7 +40,7 @@ InputMapping input_preset(std::string_view name) {
     if (name=="xbox" || name=="playstation" || name=="custom") {
         m={InputAction::left_pad,InputAction::right_pad,InputAction::left_menu,InputAction::right_menu,
            InputAction::left_grip,InputAction::right_grip,InputAction::left_pad,InputAction::right_pad,
-           InputAction::system,InputAction::recenter,InputAction::right_trigger,InputAction::right_grip,
+           InputAction::system,InputAction::recenter,InputAction::recenter,InputAction::right_grip,
            InputAction::left_trigger,InputAction::right_trigger,InputAction::system,InputAction::recenter};
     } else {
         m[0]=m[10]=m[13]=InputAction::right_trigger;

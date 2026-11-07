@@ -43,11 +43,11 @@ TEST(VideoGuard, ThermalLevelsPauseVideoAndRequireFreshSustainedCoolingBeforeRec
 }
 TEST(VideoGuard, EncoderOverloadIsSustainedAndMissingMeasurementsCannotInventHeadroom) {
     StreamLoadGuard guard(60);
-    EXPECT_EQ(guard.update(1000, true, {-1, false}, 20, true).fps, 60);
-    EXPECT_EQ(guard.update(2499, true, {-1, false}, 20, true).fps, 60);
-    EXPECT_EQ(guard.update(2500, true, {-1, false}, 20, true).fps, 45);
-    EXPECT_EQ(guard.update(2600, true, {-1, false}, 25, true).fps, 45);
-    EXPECT_EQ(guard.update(4100, true, {-1, false}, 25, true).fps, 30);
+    EXPECT_EQ(guard.update(1000, true, {-1, false}, 40, true).fps, 60);
+    EXPECT_EQ(guard.update(2499, true, {-1, false}, 40, true).fps, 60);
+    EXPECT_EQ(guard.update(2500, true, {-1, false}, 40, true).fps, 45);
+    EXPECT_EQ(guard.update(2600, true, {-1, false}, 50, true).fps, 45);
+    EXPECT_EQ(guard.update(4100, true, {-1, false}, 50, true).fps, 30);
     EXPECT_EQ(guard.update(20'000, true, {-1, false}, 1, false).fps, 30);
     EXPECT_EQ(guard.update(30'000, true, {-1, false}, std::numeric_limits<double>::quiet_NaN(), true).fps, 30);
     EXPECT_EQ(guard.update(31'000, true, {-1, false}, 10, true).fps, 30);
@@ -59,13 +59,14 @@ TEST(VideoGuard, EncoderOverloadIsSustainedAndMissingMeasurementsCannotInventHea
 }
 TEST(VideoGuard, EncoderThatFitsAFrameRecoversFromABriefOverload) {
     StreamLoadGuard guard(60);
-    guard.update(0, true, {0, true}, 20, true);
-    EXPECT_EQ(guard.update(1500, true, {0, true}, 20, true).fps, 45);
+    guard.update(0, true, {0, true}, 40, true);
+    EXPECT_EQ(guard.update(1500, true, {0, true}, 40, true).fps, 45);
     // Measured on an RX 590: 14.3 ms fits a 60 fps frame, so it must not stay stuck at 45.
     guard.update(2000, true, {0, true}, 14.3, true);
     EXPECT_EQ(guard.update(12000, true, {0, true}, 14.3, true).fps, 60);
-    // Nor may that same load cause a drop in the first place.
+    // Nor may that load, or a game slowing the encoder to 25 ms, cause a drop in the first place.
     EXPECT_EQ(guard.update(20000, true, {0, true}, 14.3, true).fps, 60);
+    EXPECT_EQ(guard.update(30000, true, {0, true}, 25, true).fps, 60);
 }
 TEST(VideoGuard, CadencePreserves45On60AndPauseDoesNotBuildATimingBacklog) {
     for (const auto limit : {30U, 45U, 60U}) {

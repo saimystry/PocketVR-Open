@@ -96,7 +96,7 @@ vr::DriverPose_t Hmd::GetPose() {
                 fresh ? predict(sample.pose.orientation, sample.pose.angular_velocity, horizon)
                       : sample.pose.orientation;
             orientation =
-                (Quat::exponential({0, state_.recenter_yaw.load(), 0}) * orientation).unit();
+                (Quat::exponential({0, state_.origin_yaw(), 0}) * orientation).unit();
             result.qRotation = {orientation.w, orientation.x, orientation.y, orientation.z};
             result.vecPosition[0] = sample.tracking == 2 ? sample.pose.position.x : 0;
             // A 3DoF headset has no measured translation. Keep both eyes above

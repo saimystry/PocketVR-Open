@@ -48,6 +48,11 @@ Gpu::Gpu(bool warp) {
     Com<ID3D11Multithread> multithread;
     if (SUCCEEDED(context.As(&multithread)))
         multithread->SetMultithreadProtected(TRUE);
+    // Streaming work is tiny next to a game's, but at normal priority each frame can wait
+    // behind the game's whole GPU queue. Refusal only leaves the default priority.
+    Com<IDXGIDevice> priority_device;
+    if (SUCCEEDED(device.As(&priority_device)))
+        (void)priority_device->SetGPUThreadPriority(7);
 }
 uint64_t Gpu::luid() const {
     uint64_t value{};

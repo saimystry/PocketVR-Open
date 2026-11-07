@@ -273,6 +273,20 @@ TEST(Settings, ReservedKeysAreNeverRuntimeEditable) {
     EXPECT_TRUE(Settings::runtime_supported("video.fps"));
     EXPECT_TRUE(Settings::runtime_supported("video.render_scale"));
 }
+TEST_F(DriverFixture, ViewCentreShiftTurnsRightSurvivesRecenterAndIsBounded) {
+    const auto set = [&](double degrees) {
+        state->request({{"method", "settings.set"}, {"key", "tracking.view_yaw_offset_deg"}, {"value", degrees}});
+    };
+    EXPECT_DOUBLE_EQ(state->origin_yaw(), 0);
+    set(30);
+    // Turning right is a negative rotation about +Y, so a straight head reports facing right.
+    const auto forward = Quat::exponential({0, state->origin_yaw(), 0}).rotate({0, 0, -1});
+    EXPECT_NEAR(forward.x, 0.5, 1e-9);
+    state->recenter_yaw.store(0.25);
+    EXPECT_NEAR(state->origin_yaw(), 0.25 - 3.14159265358979323846 / 6, 1e-9);
+    EXPECT_THROW(set(46), std::invalid_argument);
+    EXPECT_NEAR(state->origin_yaw(), 0.25 - 3.14159265358979323846 / 6, 1e-9);
+}
 TEST_F(DriverFixture, ReservedSettingsAreRejectedAtRuntime) {
     const auto reject = [](State &driver, const char *key, const nlohmann::json &value) {
         try {

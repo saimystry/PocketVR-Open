@@ -83,6 +83,8 @@ void State::apply_settings() {
     test_pattern.store(settings_.get<bool>("debug.test_pattern"));
     const auto &value = settings_.values().at("tracking").at("prediction_ms");
     prediction_ms.store(value.is_number() ? value.get<double>() : 40.0);
+    // Positive turns the view centre right, which is a negative rotation about +Y.
+    view_yaw.store(-settings_.get<double>("tracking.view_yaw_offset_deg") * 3.14159265358979323846 / 180.0);
     target_lead_ms.store(settings_.get<double>("pacing.target_lead_ms"));
     eye_height_m.store(settings_.get<double>("tracking.eye_height_m"));
     spdlog::set_level(spdlog::level::from_str(settings_.get<std::string>("debug.log_level")));
