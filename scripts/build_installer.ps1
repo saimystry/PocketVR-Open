@@ -41,7 +41,7 @@ Copy-Item -LiteralPath $PhoneApk -Destination "$stage/phone/PocketVR.apk" -Force
 if ($LASTEXITCODE) { throw 'Release package audit failed.' }
 & $compiler "/DPackageRoot=$build/package/pocketvr" "/DOutputRoot=$output" "$repo/pc/installer/PocketVR.iss"
 if ($LASTEXITCODE) { throw 'Installer compilation failed.' }
-& python -B "$repo/scripts/check_installer_preflight.py" --installer "$output/PocketVR-0.1.0-x64-setup.exe" `
+& python -B "$repo/scripts/check_installer_preflight.py" --installer "$output/PocketVR-1.01-x64-setup.exe" `
     --overlay "$build/package/pocketvr/overlay/pocketvr_overlay.exe" --artifacts "$build/test-artifacts/installer-preflight"
 if ($LASTEXITCODE) { throw 'Compiled installer preflight check failed.' }
 Get-ChildItem -LiteralPath $output -Filter '*-setup.exe' | Get-FileHash -Algorithm SHA256

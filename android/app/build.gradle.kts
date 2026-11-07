@@ -26,8 +26,8 @@ android {
         manifestPlaceholders["appLabel"] = "PocketVR"
         minSdk = 29
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0-dev"
+        versionCode = 2
+        versionName = "1.01"
         testInstrumentationRunner = "com.pocketvr.test.NativeInstrumentation"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {

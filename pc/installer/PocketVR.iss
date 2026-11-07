@@ -6,7 +6,7 @@
   #error OutputRoot must point outside the source tree
 #endif
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "1.01"
 #endif
 
 [Setup]

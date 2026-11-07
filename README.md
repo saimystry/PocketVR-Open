@@ -57,12 +57,43 @@ You can look around freely, and your PC controllers, joystick or gamepad keep wo
 
 ---
 
+## What's new in v1.01
+
+v1.01 makes in-game text readable, keeps the frame rate up under load, and makes recentring work with the phone sealed in the headset. It was tuned for War Thunder on a Pixel 4a in a Shinecon G10.
+
+**Picture**
+- **Sharper centre of view:** more of the stream's pixels go to the middle of each eye, where you read text, and the phone unpacks them
+- **Phone sharpening:** a new sharpening pass makes fine detail and text crisper
+- **Cleaner scaling:** the PC averages pixels when shrinking the image, which reduces shimmer
+- **Higher default quality:** 90 Mbps by default, with the encoder tuned for detail
+- **Locked High profile:** fixes bitrate at 100 Mbps and resolution at 2160×1080, so quality never drops mid-game
+
+**Frame rate**
+- **GPU priority:** the driver asks Windows to favour its encoding work, so a busy game starves it less
+- **Fewer discarded frames:** the load guard no longer treats normal in-game encoder load as an overload, and it recovers faster
+- **Warm phones keep 60 fps:** moderate phone heat no longer cuts the stream to 45 fps. Severe heat still drops to 30 fps, and critical heat still pauses video
+
+**Tracking and comfort**
+- **Volume up recentres:** no need to touch the screen or reach for the keyboard
+- **Stable centre:** slow automatic yaw centring is now off by default, so it can't move your view after you recentre
+- **View centre shift:** a saved correction for a view that stays off to one side
+- **Correct world orientation:** fixes games that loaded upside down or facing backwards
+
+**Setup**
+- **Shinecon G10 defaults:** lens and screen values are set for this headset out of the box
+- **Automatic resolution off by default:** resolution changes interrupt the picture, so they're now opt-in
+- **Reliable Restart SteamVR:** the button now restarts SteamVR properly, and its prompt no longer repeats
+
+Update the PC and phone apps together. v1.01 can't connect to a 0.1.0 app on the other side.
+
+---
+
 ## Download
 
 | For | Download | Notes |
 |---|---|---|
-| **Windows PC** | [PocketVR-0.1.0-x64-setup.exe](https://github.com/saimystry/PocketVR-Open/releases/latest/download/PocketVR-0.1.0-x64-setup.exe) | Includes the phone app, so this may be all you need |
-| **Android phone** | [PocketVR-0.1.0.apk](https://github.com/saimystry/PocketVR-Open/releases/latest/download/PocketVR-0.1.0.apk) | Only needed if you install the phone app by hand |
+| **Windows PC** | [PocketVR-1.01-x64-setup.exe](https://github.com/saimystry/PocketVR-Open/releases/latest/download/PocketVR-1.01-x64-setup.exe) | Includes the phone app, so this may be all you need |
+| **Android phone** | [PocketVR-1.01.apk](https://github.com/saimystry/PocketVR-Open/releases/latest/download/PocketVR-1.01.apk) | Only needed if you install the phone app by hand |
 
 All versions and file checksums are on the [Releases page](https://github.com/saimystry/PocketVR-Open/releases).
 
@@ -82,7 +113,7 @@ Setup takes about 10 minutes the first time. After that, you only need [step 4](
 ### Step 1: Install on your PC
 
 1. Install [SteamVR](https://store.steampowered.com/app/250820/SteamVR/) from Steam, and open it once.
-2. Download and run [the PocketVR installer](https://github.com/saimystry/PocketVR-Open/releases/latest/download/PocketVR-0.1.0-x64-setup.exe).
+2. Download and run [the PocketVR installer](https://github.com/saimystry/PocketVR-Open/releases/latest/download/PocketVR-1.01-x64-setup.exe).
 3. If Windows shows **Windows protected your PC**, choose **More info**, then **Run anyway**. This appears because the installer isn't commercially signed.
 4. Approve the firewall prompt, so your phone can reach the PC.
 5. Open **PocketVR** from your desktop.
@@ -100,7 +131,7 @@ Choose one way.
 
 **Option B: by hand**
 
-1. On your phone, download [the APK](https://github.com/saimystry/PocketVR-Open/releases/latest/download/PocketVR-0.1.0.apk) and open it.
+1. On your phone, download [the APK](https://github.com/saimystry/PocketVR-Open/releases/latest/download/PocketVR-1.01.apk) and open it.
 2. If asked, allow your browser to install apps, then tap **Install**.
 
 > If you already have an older PocketVR, uninstall it first. This erases its saved lens settings.
@@ -138,6 +169,7 @@ Keep the PC app open while you play. It shows your connection, picture size, bit
 | **Smooth** | You want the lowest delay |
 | **Balanced** | You're starting out |
 | **Sharp** | You're on USB and want the best picture |
+| **Locked High** | You want bitrate and resolution fixed so they never drop (USB recommended) |
 
 Profiles for War Thunder, Lowest delay and Best picture are there too. They're starting points, so adjust them to suit you.
 
@@ -153,7 +185,7 @@ Profiles for War Thunder, Lowest delay and Best picture are there too. They're s
 
 | To do this | Press |
 |---|---|
-| Recentre your view | **Ctrl+Alt+R** on the PC keyboard |
+| Recentre your view | **Volume up** on the phone while in VR, or **Ctrl+Alt+R** on the PC keyboard |
 | Recentre with a gamepad | **Back** on an Xbox pad (with **Controller and mouse** open in the PC app) |
 | Open the in-headset menu | **Ctrl+Alt+M**, or **Back + Start** on an Xbox pad |
 | Move around that menu | **Ctrl+Alt+Arrow keys**, or the D-pad |
@@ -196,29 +228,49 @@ Each session uses signed identities and fresh encryption keys, and the video and
 
 ## Compatibility
 
-PocketVR 0.1.0 has been tested on the reference configuration below. Validation on additional hardware is ongoing.
+PocketVR v1.01 has been tested on the reference configuration below. Validation on additional hardware is ongoing.
 
 | Component | Reference configuration |
 |---|---|
 | Graphics | AMD Radeon RX 590 (AMF encoder) |
 | Processor | AMD Ryzen 5 5600 |
 | Phone | Google Pixel 4a, Android 11 |
+| Headset | Shinecon G10 |
 | Connection | USB |
 | Software | SteamVR, War Thunder |
 
 ### Performance
 
-Measured on the reference configuration in SteamVR Home.
+Measured on the reference configuration with the **Locked High** profile (2160×1080, 100 Mbps, H.264) over USB.
 
-| Metric | Result |
-|---|---|
-| Resolution | 2160×1080 |
-| Frame rate | 60 fps |
-| End-to-end latency (median) | 72–89 ms |
-| Stability | No disconnects or resolution changes in a 4-minute test |
+| Metric | SteamVR Home | War Thunder (26-minute session) |
+|---|---|---|
+| Frame rate on the phone | 59.7 fps | 55 fps average, 37.8 fps lowest sample |
+| Time at 58 fps or above | Throughout | About half of samples |
+| End-to-end latency (median) | 47–82 ms | About 74 ms |
+| Resolution or bitrate changes | None | None |
+| Frames discarded by the load guard | Under 0.2% | 2.6% |
+
+The War Thunder session was recorded **before** the final two frame-rate changes: the relaxed load guard and 60 fps on a warm phone. In that session 9 of 101 samples were capped at 45 fps, which those changes target. Those changes have not yet been measured in a full game session, so treat these figures as a baseline. The remaining dips come from the game and the encoder sharing one GPU, so lowering in-game graphics settings helps most.
+
+### How v1.01 was tested
+
+| Test | Where it ran | Result |
+|---|---|---|
+| Automated test suite (protocol, security, FEC, tracking, input, encoder guard, installer) | Windows | 221 of 221 passed |
+| Dependency licence audit | Windows | Passed |
+| On-device native tests | Pixel 4a | No failures |
+| Streaming session | RX 590 to Pixel 4a over USB, SteamVR Home | 59.7 fps, stable |
+| Game session | War Thunder, 26 minutes | Results above, no disconnects recorded |
+| Volume up recentre | Real key presses on the Pixel, and during War Thunder | Each press reached the PC |
+
+Automated tests use simulated loss, timing and malformed input. The two rows naming hardware were run on the reference configuration only.
 
 ### Known limitations
 
+- **Phone heat:** a Pixel 4a reached 45 °C after about 25 minutes of War Thunder, and v1.01 keeps 60 fps at that level, so the phone runs warmer than it did in 0.1.0. Take it out of any case and let air reach it.
+- **Double vision up close:** near objects such as cockpit sights can look doubled on some setups. See [Troubleshooting](#troubleshooting).
+- **Off-centre views:** PocketVR's recentre is correct at the SteamVR level, but a game can keep its own forward direction. See [Troubleshooting](#troubleshooting).
 - **NVIDIA and Intel graphics:** NVENC and Media Foundation encoders are implemented and awaiting hardware validation.
 - **Video codec:** H.264 is recommended. HEVC is under evaluation.
 - **OpenXR titles:** a title may display incorrectly on a system with no existing SteamVR room data. Please [report an issue](https://github.com/saimystry/PocketVR-Open/issues) if this occurs.
@@ -233,7 +285,10 @@ Measured on the reference configuration in SteamVR Home.
 |---|---|
 | The phone can't find the PC | Make sure SteamVR is running. Then open **Help** in the PC app and click **Repair firewall**. |
 | The picture stays black | Open **Help** in the PC app and click **Restart SteamVR**. |
-| The view points the wrong way | Press **Ctrl+Alt+R**. |
+| The view points the wrong way | Press **Volume up** on the phone, or **Ctrl+Alt+R** on the PC. |
+| The view is still off to one side after recentring | Use the game's own reset view control if it has one, and check the phone sits in the middle of the headset. If it persists, set **View centre shift** in the PC app: positive if you have to look right, negative if you have to look left. |
+| Near objects look doubled, or you feel dizzy | In the PC app, lower **Eye distance** (try 58, then 54). Measure your headset's lenses centre to centre and enter that as **Space between lenses**. Take a break if you feel unwell. |
+| The frame rate drops after a long session | The phone may be hot. Take it out of any case and let it cool. |
 | The picture looks blocky | Use a USB cable. In the PC app, open **Settings** and choose **Sharp**. |
 | The phone says it's a different PC | On the phone, open **Settings** and tap **Forget this PC**. |
 | The phone says to update the app | The phone app and PC app must be the same version. Click **Install on phone**. |

@@ -5,7 +5,7 @@ PocketVR plays SteamVR games on your Android phone. Game audio stays on your PC.
 ## Set up
 
 1. Install SteamVR from Steam.
-2. Run `PocketVR-0.1.0-x64-setup.exe`. Windows may warn about an unknown publisher: choose **More info**, then **Run anyway**. Approve the firewall prompt.
+2. Run `PocketVR-1.01-x64-setup.exe`. Windows may warn about an unknown publisher: choose **More info**, then **Run anyway**. Approve the firewall prompt.
 3. Open **PocketVR** from your desktop.
 4. On your phone, turn on USB debugging once:
    1. Open **Settings**, then **About phone**, and tap **Build number** seven times.

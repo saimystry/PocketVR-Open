@@ -145,7 +145,7 @@ std::vector<DiagnosticFile> collect_diagnostics(const Json &snapshot,
     cancelled(stop);
     SYSTEMTIME utc{}; GetSystemTime(&utc);
     size_t log_budget = 6 * 1024 * 1024;
-    Json manifest{{"format_version", 1}, {"product_version", "0.1.0"},
+    Json manifest{{"format_version", 1}, {"product_version", "1.01"},
         {"utc", {utc.wYear, utc.wMonth, utc.wDay, utc.wHour, utc.wMinute, utc.wSecond}},
         {"log_tail_limit_bytes", diagnostic_log_limit}, {"aggregate_log_budget_bytes", log_budget}, {"logs", Json::array()},
         {"privacy", "Only status/settings/network and filtered known text logs; review before sharing."}};

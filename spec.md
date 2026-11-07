@@ -113,6 +113,7 @@ Status labels: **device** means run on the real Pixel; **tested** means automate
 | Hardware decoder, stereo renderer, lens mesh, late reprojection | device, live |
 | Wi-Fi UDP, USB tethering UDP, adb TCP, automatic selection | live for short runs; recovery matrix open |
 | FEC, adaptive bitrate, thermal and encoder guard | tested, partly live |
+| Volume up recenter, stable yaw with autocentre off by default, view centre shift, 60 fps at moderate phone heat | device, live; centring in a game not yet confirmed by the owner |
 | Resolution/FPS switching with rollback | tested, unproven on hardware |
 | Stricter switching: needs a stage above one frame for 5 s or sustained frame loss, predicts cost before stepping up, backs off 1 then 2 minutes, then stops | tested, unproven |
 | Encoder resets counted over 60 s rather than per session | tested, unproven |
