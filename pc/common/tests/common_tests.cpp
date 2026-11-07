@@ -43,11 +43,11 @@ TEST(VideoGuard, ThermalLevelsPauseVideoAndRequireFreshSustainedCoolingBeforeRec
 }
 TEST(VideoGuard, EncoderOverloadIsSustainedAndMissingMeasurementsCannotInventHeadroom) {
     StreamLoadGuard guard(60);
-    EXPECT_EQ(guard.update(1000, true, {-1, false}, 40, true).fps, 60);
-    EXPECT_EQ(guard.update(2499, true, {-1, false}, 40, true).fps, 60);
-    EXPECT_EQ(guard.update(2500, true, {-1, false}, 40, true).fps, 45);
-    EXPECT_EQ(guard.update(2600, true, {-1, false}, 50, true).fps, 45);
-    EXPECT_EQ(guard.update(4100, true, {-1, false}, 50, true).fps, 30);
+    EXPECT_EQ(guard.update(1000, true, {-1, false}, 60, true).fps, 60);
+    EXPECT_EQ(guard.update(3999, true, {-1, false}, 60, true).fps, 60);
+    EXPECT_EQ(guard.update(4000, true, {-1, false}, 60, true).fps, 45);
+    EXPECT_EQ(guard.update(4100, true, {-1, false}, 70, true).fps, 45);
+    EXPECT_EQ(guard.update(7100, true, {-1, false}, 70, true).fps, 30);
     EXPECT_EQ(guard.update(20'000, true, {-1, false}, 1, false).fps, 30);
     EXPECT_EQ(guard.update(30'000, true, {-1, false}, std::numeric_limits<double>::quiet_NaN(), true).fps, 30);
     EXPECT_EQ(guard.update(31'000, true, {-1, false}, 10, true).fps, 30);
@@ -59,14 +59,33 @@ TEST(VideoGuard, EncoderOverloadIsSustainedAndMissingMeasurementsCannotInventHea
 }
 TEST(VideoGuard, EncoderThatFitsAFrameRecoversFromABriefOverload) {
     StreamLoadGuard guard(60);
-    guard.update(0, true, {0, true}, 40, true);
-    EXPECT_EQ(guard.update(1500, true, {0, true}, 40, true).fps, 45);
+    guard.update(0, true, {0, true}, 60, true);
+    EXPECT_EQ(guard.update(3000, true, {0, true}, 60, true).fps, 45);
     // Measured on an RX 590: 14.3 ms fits a 60 fps frame, so it must not stay stuck at 45.
-    guard.update(2000, true, {0, true}, 14.3, true);
-    EXPECT_EQ(guard.update(12000, true, {0, true}, 14.3, true).fps, 60);
-    // Nor may that load, or a game slowing the encoder to 25 ms, cause a drop in the first place.
+    guard.update(4000, true, {0, true}, 14.3, true);
+    EXPECT_EQ(guard.update(8999, true, {0, true}, 14.3, true).fps, 45);
+    EXPECT_EQ(guard.update(9000, true, {0, true}, 14.3, true).fps, 60);
+    // Nor may that load, or War Thunder slowing the encoder to 32 ms, cause a drop in the first place.
     EXPECT_EQ(guard.update(20000, true, {0, true}, 14.3, true).fps, 60);
-    EXPECT_EQ(guard.update(30000, true, {0, true}, 25, true).fps, 60);
+    guard.update(30000, true, {0, true}, 32, true);
+    EXPECT_EQ(guard.update(60000, true, {0, true}, 32, true).fps, 60);
+}
+TEST(VideoGuard, GameLoadRecoversFrom45AndABriefSpikeDoesNotDrop) {
+    StreamLoadGuard guard(60);
+    // A spike that ends inside the sustain window leaves the rate alone.
+    guard.update(0, true, {0, true}, 80, true);
+    EXPECT_EQ(guard.update(2999, true, {0, true}, 80, true).fps, 60);
+    EXPECT_EQ(guard.update(3000, true, {0, true}, 30, true).fps, 60);
+    guard.update(4000, true, {0, true}, 80, true);
+    EXPECT_EQ(guard.update(7000, true, {0, true}, 80, true).fps, 45);
+    // 45 fps throws away frames a game is still producing, so 30 ms under load must recover.
+    guard.update(8000, true, {0, true}, 30, true);
+    EXPECT_EQ(guard.update(13000, true, {0, true}, 30, true).fps, 60);
+    // Above the recovery line it holds, and the wait restarts.
+    guard.update(14000, true, {0, true}, 80, true);
+    EXPECT_EQ(guard.update(17000, true, {0, true}, 80, true).fps, 45);
+    guard.update(18000, true, {0, true}, 40, true);
+    EXPECT_EQ(guard.update(40000, true, {0, true}, 40, true).fps, 45);
 }
 TEST(VideoGuard, CadencePreserves45On60AndPauseDoesNotBuildATimingBacklog) {
     for (const auto limit : {30U, 45U, 60U}) {

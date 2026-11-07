@@ -29,11 +29,11 @@ GuardDecision StreamLoadGuard::update(uint64_t now, bool enabled, GuardThermal t
             const bool measurement = encode_fresh && std::isfinite(encode_p95) && encode_p95 >= 0;
             // The encoder overlaps frames, so a busy GPU can make each one slower without
             // lowering the frame rate. Skipping frames here only pays off in real overload.
-            const bool pressure = cap_ && measurement && encode_p95 > 2000.0 / cap_;
+            const bool pressure = cap_ && measurement && encode_p95 > 3000.0 / cap_;
             if (pressure) {
                 recovering_ = false; result.reason = "encoder processing exceeds cadence budget";
                 if (!overloaded_ || now < overload_since_) { overloaded_ = true; overload_since_ = now; }
-                if (now - overload_since_ >= 1500) {
+                if (now - overload_since_ >= 3000) {
                     cap_ = cap_ > 45 ? 45U : std::min(cap_, 30U);
                     overloaded_ = false;
                 }
@@ -42,11 +42,12 @@ GuardDecision StreamLoadGuard::update(uint64_t now, bool enabled, GuardThermal t
                 const unsigned next = cap_ == 0 ? std::min(configured_, 30U) :
                     cap_ == 30 ? std::min(configured_, 45U) : configured_;
                 const bool headroom = cap_ == 0 ? thermal.fresh && thermal.status >= 0 && thermal.status < 4 :
-                    measurement && encode_p95 < 1500.0 / next;
+                    measurement && encode_p95 < 2000.0 / next;
                 if (cap_ < configured_ && next <= thermal_limit && headroom) {
                     result.reason = "waiting for sustained recovery headroom";
                     if (!recovering_ || now < recovery_since_) { recovering_ = true; recovery_since_ = now; }
-                    if (now - recovery_since_ >= 10'000) {
+                    // A paused phone is cooling, so it keeps the longer wait.
+                    if (now - recovery_since_ >= (cap_ == 0 ? 10'000U : 5'000U)) {
                         cap_ = next; recovering_ = false; result.reason = "recovering video cadence";
                     }
                 } else {
