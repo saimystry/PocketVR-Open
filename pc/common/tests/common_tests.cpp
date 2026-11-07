@@ -28,8 +28,8 @@ using namespace pocketvr;
 namespace {
 TEST(VideoGuard, ThermalLevelsPauseVideoAndRequireFreshSustainedCoolingBeforeRecovery) {
     StreamLoadGuard guard(60);
-    EXPECT_EQ(guard.update(1, true, {2, true}, 10, true).fps, 45);
-    EXPECT_EQ(guard.update(2, true, {2, false}, 10, true).fps, 45);
+    EXPECT_EQ(guard.update(1, true, {2, true}, 10, true).fps, 60);
+    EXPECT_EQ(guard.update(2, true, {2, false}, 10, true).fps, 60);
     EXPECT_EQ(guard.update(3, true, {3, true}, 10, true).fps, 30);
     EXPECT_EQ(guard.update(4, true, {4, true}, 10, true).fps, 0);
     EXPECT_EQ(guard.update(5000, true, {0, false}, 0, false).fps, 0);

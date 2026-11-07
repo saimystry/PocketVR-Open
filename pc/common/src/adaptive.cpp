@@ -18,7 +18,7 @@ GuardDecision StreamLoadGuard::update(uint64_t now, bool enabled, GuardThermal t
         unsigned thermal_limit = configured_;
         if (thermal.fresh && thermal.status >= 4) thermal_limit = 0;
         else if (thermal.fresh && thermal.status == 3) thermal_limit = std::min(configured_, 30U);
-        else if (thermal.fresh && thermal.status == 2) thermal_limit = std::min(configured_, 45U);
+        // Status 2 (moderate) keeps full cadence by owner choice; 3 and above still step down.
         // A paused stream cannot resume on stale/missing cooling information.
         if (!thermal.fresh && cap_ == 0) thermal_limit = 0;
         if (!thermal.fresh && thermal.status >= 2) thermal_limit = std::min(thermal_limit, cap_);
