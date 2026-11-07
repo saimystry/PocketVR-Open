@@ -33,8 +33,8 @@ TEST_F(DriverFixture, IdentityDistortionAndDisplayContract) {
     EXPECT_FALSE(hmd->IsDisplayRealDisplay());
     uint32_t width{}, height{}, x{}, y{};
     hmd->GetRecommendedRenderTargetSize(&width, &height);
-    EXPECT_EQ(width, 1080);
-    EXPECT_EQ(height, 1080);
+    EXPECT_EQ(width, 1296);
+    EXPECT_EQ(height, 1296);
     hmd->GetEyeOutputViewport(vr::Eye_Right, &x, &y, &width, &height);
     EXPECT_EQ(x, 1080);
     EXPECT_EQ(width, 1080);
@@ -47,7 +47,7 @@ TEST_F(DriverFixture, IdentityDistortionAndDisplayContract) {
     EXPECT_FALSE(hmd->ComputeInverseDistortion(nullptr, vr::Eye_Left, 0, 0, 0));
     float left{}, right{}, top{}, bottom{};
     hmd->GetProjectionRaw(vr::Eye_Left, &left, &right, &top, &bottom);
-    const auto render = guarded_projection({1, 1, 1, 1});
+    const auto render = guarded_projection(state->viewer_geometry()->eyes[0]);
     EXPECT_FLOAT_EQ(left, -static_cast<float>(render.left));
     EXPECT_FLOAT_EQ(right, static_cast<float>(render.right));
     EXPECT_FLOAT_EQ(top, -static_cast<float>(render.up));
@@ -160,6 +160,8 @@ TEST_F(DriverFixture, ViewerCalibrationPersistsAtomicallyAndSeparatesLensSpacing
     profile["screen_to_lens_m"] = 0.040;
     profile["ipd_mm"] = 70;
     profile["k1"] = profile["k2"] = 0;
+    for (const auto *limit : {"fov_left_deg", "fov_right_deg", "fov_top_deg", "fov_bottom_deg"})
+        profile[limit] = 89;
     const auto original_id = state->viewer_geometry()->id;
     const auto applied = state->request({{"method", "viewer.set"}, {"values", profile}});
     EXPECT_TRUE(applied.at("ok"));

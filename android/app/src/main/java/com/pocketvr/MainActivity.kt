@@ -60,7 +60,7 @@ class MainActivity : Activity() {
     private var noticeUntil = 0L
     private var deviceList = ""
     private var viewMode = 0
-    private var eyeSize = 135
+    private var eyeSize = 100
     private var gridOn = false
     private var previewing = false
     private var adoptedLenses = ""
@@ -109,7 +109,7 @@ class MainActivity : Activity() {
         usbAdb = prefs.getBoolean("usb_adb", false)
         statsMode = prefs.getInt("stats_overlay", -1).coerceIn(-1, 2)
         viewMode = prefs.getInt("view_mode", 0).coerceIn(0, 2)
-        eyeSize = prefs.getInt("eye_size", 135).coerceIn(70, 160)
+        eyeSize = prefs.getInt("eye_size", 100).coerceIn(70, 160)
         volumeKeys = prefs.getBoolean("volume_keys", true)
         // Keep the SurfaceView outside scrolling/status layout. Otherwise a
         // longer "connected" status can clip it out, destroy its surface and
@@ -477,7 +477,7 @@ class MainActivity : Activity() {
             addView(bar)
             addView(ui.pair(ui.secondary("Reset") {
                 bar.findViewWithTag<SeekBar>("eye_size").progress = 65
-                setEyeSize(135)
+                setEyeSize(100)
             }, ui.primary("Done") { lensPreview(false) }))
         }
     }

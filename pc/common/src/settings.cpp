@@ -77,6 +77,13 @@ Settings::Settings(nlohmann::json values) : values_(std::move(values)) {
     if (values_.contains("input")&&values_["input"].is_object())
         for (const auto &[key,spec]:schema().at("properties").at("input").at("properties").items())
             if (key.starts_with("bind_")&&!values_["input"].contains(key)) values_["input"][key]=spec.at("default");
+    // Settings saved before these existed take their defaults.
+    for (const auto &[section, key] : {std::pair{"video", "adaptive_resolution"},
+                                       std::pair{"display", "foveation"},
+                                       std::pair{"display", "sharpen"}})
+        if (values_.contains(section) && values_[section].is_object() && !values_[section].contains(key))
+            values_[section][key] =
+                schema().at("properties").at(section).at("properties").at(key).at("default");
     // Migrate newly introduced geometry/eye-height fields. Missing legacy
     // sections/keys and unknown fields still fail schema validation.
     if (values_.contains("lens") && values_["lens"].is_object()) {

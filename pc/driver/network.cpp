@@ -108,7 +108,7 @@ class Connection final : public std::enable_shared_from_this<Connection> {
         pipeline_.load()->input_fps_limit(std::min(decision.fps, fps)); guard_reason_ = decision.reason;
     }
     std::array<uint32_t, 3> bitrate_settings_{};
-    bool adaptive_enabled_{};
+    bool adaptive_enabled_{}, adaptive_resolution_{};
     uint64_t feedback_sequence_{}, adjustments_{};
     std::string bitrate_reason_{"waiting for phone feedback"}, last_change_reason_;
     static uint64_t packed(Endpoint peer) {
@@ -524,7 +524,7 @@ class Connection final : public std::enable_shared_from_this<Connection> {
         feedback.bitrate_floor = encoder.accepted_bitrate && encoder.accepted_bitrate <= bitrate_settings_[1];
         feedback.thermal = thermal_.fresh(now) ? thermal_.level() : -1;
         feedback.recovery_allowed = !thermal_supported_ || thermal_.fresh(now) || thermal_.level() < 2;
-        const auto next = format_control_->update(now / 1'000'000, current_format_, adaptive_enabled_, feedback);
+        const auto next = format_control_->update(now / 1'000'000, current_format_, adaptive_resolution_, feedback);
         format_reason_ = format_control_->reason;
         if (next) {
             pending_format_ = *next; ++format_revision_; format_phase_ = FormatPhase::preparing;
@@ -624,6 +624,7 @@ class Connection final : public std::enable_shared_from_this<Connection> {
         if (pipeline_.load() && state_.encoded_dump.waiting()) pipeline_.load()->request_idr();
         std::lock_guard lock(adaptive_mutex_);
         guard_enabled_ = settings.get<bool>("power.thermal_guard");
+        adaptive_resolution_ = settings.get<bool>("video.adaptive_resolution");
         // A cable rarely loses packets, so automatic FEC starts at zero there and only
         // rises if frames really are lost. A fixed ratio is an explicit user choice.
         const bool automatic_fec = !tcp_mode_ && settings.get<bool>("fec.adaptive");

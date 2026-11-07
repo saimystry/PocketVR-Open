@@ -16,7 +16,7 @@ constexpr size_t max_datagram = 1400, header_size = 32, tag_size = 16,
 constexpr uint8_t major = 1, minor = 0;
 // Checked in hello. Raise it when phone and PC must change together, such as the
 // shard size: otherwise a mismatch connects and then shows no picture.
-constexpr int session_protocol = 2;
+constexpr int session_protocol = 3;
 constexpr uint32_t magic = 0x31525650; // PVR1 in little endian.
 enum class Type : uint8_t {
     video = 1,

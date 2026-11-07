@@ -575,7 +575,7 @@ TEST_F(CompositorFixture, SavedSettingsFromAnOlderVersionKeepTheirValues) {
         const auto values = older.request({{"method", "settings.get"}}).at("values");
         EXPECT_EQ(values.at("video").at("bitrate_mbps"), 77);
         EXPECT_EQ(values.at("video").at("resolution"), "auto");
-        EXPECT_DOUBLE_EQ(values.at("display").at("eye_size").get<double>(), 1.35);
+        EXPECT_DOUBLE_EQ(values.at("display").at("eye_size").get<double>(), 1);
     }
     std::error_code ignored;
     std::filesystem::remove(path, ignored);
@@ -999,6 +999,7 @@ TEST_F(CompositorFixture, UsbTetherIsWiredWithoutPacingOrStandingFec) {
     check("usb", true, 10, 0); // A fixed ratio is an explicit choice, even on a cable.
 }
 void CompositorFixture::check_format_session(bool tcp,int failure) {
+    state->request({{"method","settings.set"},{"key","video.adaptive_resolution"},{"value",true}});
     const auto identity_directory=directory/"identities";
     struct Cleanup {
         std::filesystem::path path;
@@ -1286,11 +1287,11 @@ void CompositorFixture::check_session(bool tcp) {
         }
         return false;
     };
-    ASSERT_TRUE(wait_bitrate(48'000'000, true));
+    ASSERT_TRUE(wait_bitrate(72'000'000, true));
     EXPECT_EQ(network.request({{"method", "network.status"}}).at("session").at("adaptation")
         .at("fec").at("requested_ratio_pct"), tcp ? 0 : 17); // TCP must bypass even under pressure.
     state->request({{"method", "settings.set"}, {"key", "video.adaptive"}, {"value", false}});
-    ASSERT_TRUE(wait_bitrate(60'000'000, false));
+    ASSERT_TRUE(wait_bitrate(90'000'000, false));
     state->request({{"method", "settings.set"}, {"key", "fec.adaptive"}, {"value", false}});
     state->request({{"method", "settings.set"}, {"key", "fec.ratio_pct"}, {"value", 20}});
     const auto fec_deadline = monotonic_ns() + 2'000'000'000;
@@ -1304,7 +1305,7 @@ void CompositorFixture::check_session(bool tcp) {
     phone_stats["missed_vsync"] = 100;
     channel.send({{"type", "phone.stats"}, {"seq", 4}, {"values", phone_stats}});
     ASSERT_FALSE(wait_stats(4, 2).is_null());
-    EXPECT_TRUE(wait_bitrate(60'000'000, false));
+    EXPECT_TRUE(wait_bitrate(90'000'000, false));
     const auto original_projection = ready->at("projection").at("id").get<uint32_t>();
     const auto viewer_reply = [&](uint64_t request_id) -> std::optional<nlohmann::json> {
         const auto expires = monotonic_ns() + 2'000'000'000;

@@ -63,6 +63,23 @@ void launch(const std::filesystem::path &target, const wchar_t *arguments = null
     if (reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", target.c_str(), arguments, nullptr, show)) <= 32)
         throw std::runtime_error("Could not open " + target.filename().string());
 }
+// Steam ignores a launch request for a while after SteamVR closes, so a restart starts
+// SteamVR's own launcher, which OpenVR records. The Steam link is the fallback.
+void start_steamvr_directly() {
+    try {
+        std::ifstream file(pocketvr::win::appdata(true).parent_path() / L"openvr" / L"openvrpaths.vrpath");
+        const auto paths = Json::parse(file);
+        const auto runtime = paths.at("runtime").at(0).get<std::string>();
+        const auto launcher = std::filesystem::path(std::u8string(runtime.begin(), runtime.end())) /
+                              L"bin" / L"win64" / L"vrstartup.exe";
+        if (std::filesystem::is_regular_file(launcher)) {
+            launch(launcher);
+            return;
+        }
+    } catch (const std::exception &) {
+    }
+    launch(L"steam://rungameid/250820");
+}
 // SteamVR and the driver need a DirectX 11 graphics card. Returns the card's name
 // when this PC has none, so the app can say so rather than "SteamVR is not running".
 std::string unsupported_graphics() {
@@ -168,7 +185,7 @@ class App {
     Json incoming_;
     Json adb_{{"ready", false}, {"message", "Looking for your phone."}};
     std::string serial_;
-    uint64_t launched_at_{};
+    uint64_t launched_at_{}, restart_closed_at_{};
     std::atomic<bool> installing_{}, exporting_{}, restart_pending_{};
     std::jthread worker_, installer_, exporter_;
 
@@ -244,10 +261,17 @@ class App {
                     next.erase(key);
                 next["error"] = true;
                 next["vr_running"] = steamvr_running();
-                // Wait for the old SteamVR to finish closing, or Steam ignores the launch.
-                if (!next["vr_running"].get<bool>() && restart_pending_.exchange(false)) {
+                // Steam ignores a launch while it still counts the old SteamVR as running,
+                // which lasts a few seconds after the process has gone.
+                if (next["vr_running"].get<bool>() || !restart_pending_.load())
+                    restart_closed_at_ = 0;
+                else if (!restart_closed_at_)
+                    restart_closed_at_ = GetTickCount64();
+                if (restart_closed_at_ && GetTickCount64() - restart_closed_at_ >= 6'000) {
+                    restart_closed_at_ = 0;
+                    restart_pending_.store(false);
                     try {
-                        launch(L"steam://rungameid/250820");
+                        start_steamvr_directly();
                         std::lock_guard lock(mutex_);
                         launched_at_ = GetTickCount64();
                     } catch (const std::exception &error) {

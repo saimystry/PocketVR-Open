@@ -63,6 +63,9 @@ uniform vec4 projection;
 uniform vec4 renderProjection;
 uniform vec4 vignette;
 uniform float eye;
+uniform float foveation;
+uniform float sharpen;
+uniform vec2 texel;
 uniform int edgeMode;
 uniform bool chromatic;
 uniform bool gridMode;
@@ -78,15 +81,32 @@ vec2 bounded(vec2 uv) {
     if(edgeMode==2) return 1.0-abs(mod(uv,2.0)-1.0);
     return clamp(uv,vec2(0.001),vec2(0.999));
 }
+float packAxis(float v,float c) {
+    float d=v-c;
+    float x=d<0.0?c:1.0-c;
+    float n=d/max(x,0.0001);
+    return c+(1.0+foveation)*n/(1.0+foveation*abs(n))*x;
+}
+vec3 fetch(vec2 e) {
+    e=clamp(e,vec2(0.001),vec2(0.999));
+    // Projection UVs use top-left origin; SurfaceTexture's matrix applies the
+    // producer's crop/orientation to OpenGL's bottom-left texture coordinates.
+    vec2 source=vec2((e.x+eye)*0.5,1.0-e.y);
+    return texture(video,(textureTransform*vec4(source,0,1)).xy).rgb;
+}
 vec3 sampleEye(vec2 uv) {
     // Black mode clips the fixed optical aperture in main(). A late rotation
     // that exhausts guard pixels extends this eye's edge instead of creating
     // another black rectangle that moves with every pose/frame update.
     uv=bounded(uv);
-    // Projection UVs use top-left origin; SurfaceTexture's matrix applies the
-    // producer's crop/orientation to OpenGL's bottom-left texture coordinates.
-    vec2 source=vec2((uv.x+eye)*0.5,1.0-uv.y);
-    return texture(video,(textureTransform*vec4(source,0,1)).xy).rgb;
+    vec2 axis=vec2(renderProjection.x/(renderProjection.x+renderProjection.y),
+                   renderProjection.z/(renderProjection.z+renderProjection.w));
+    vec2 e=vec2(packAxis(uv.x,axis.x),packAxis(uv.y,axis.y));
+    vec3 centre=fetch(e);
+    if(sharpen<=0.0) return centre;
+    vec3 around=(fetch(e+vec2(texel.x,0))+fetch(e-vec2(texel.x,0))+
+                 fetch(e+vec2(0,texel.y))+fetch(e-vec2(0,texel.y)))*0.25;
+    return clamp(centre+2.0*sharpen*(centre-around),0.0,1.0);
 }
 void main() {
     vec3 ray=gridMode?eyeRay:rotateRay(eyeRay);
@@ -200,6 +220,8 @@ void Renderer::configure(const Settings &settings, uint32_t projection_id) {
     next.softness = settings.get<float>("display.vignette_softness");
     next.dynamic = settings.get<bool>("display.vignette_dynamic");
     next.chromatic = settings.get<bool>("display.chromatic_correction");
+    next.foveation = settings.get<float>("display.foveation");
+    next.sharpen = settings.get<float>("display.sharpen");
     next.reprojection = settings.get<bool>("reprojection.enabled");
     const auto edge = settings.get<std::string>("display.edge_mode");
     next.edge = edge == "mirror" ? 2 : edge == "clamp" ? 1 : 0;
@@ -337,6 +359,9 @@ void Renderer::run(StopToken token) noexcept {
         const auto transform_uniform = glGetUniformLocation(program, "textureTransform");
         const auto vignette_uniform = glGetUniformLocation(program, "vignette");
         const auto eye_uniform = glGetUniformLocation(program, "eye");
+        const auto foveation_uniform = glGetUniformLocation(program, "foveation");
+        const auto sharpen_uniform = glGetUniformLocation(program, "sharpen");
+        glUniform2f(glGetUniformLocation(program, "texel"), 1.0F / 1080.0F, 1.0F / 1080.0F);
         const auto edge_uniform = glGetUniformLocation(program, "edgeMode");
         const auto chromatic_uniform = glGetUniformLocation(program, "chromatic");
         const auto grid_uniform = glGetUniformLocation(program, "gridMode");
@@ -577,6 +602,8 @@ void Renderer::run(StopToken token) noexcept {
                 glUniformMatrix4fv(transform_uniform, 1, GL_FALSE, transform.data());
                 glUniform1i(edge_uniform, current.edge);
                 glUniform1i(chromatic_uniform, current.chromatic);
+                glUniform1f(foveation_uniform, current.foveation);
+                glUniform1f(sharpen_uniform, current.sharpen);
                 glUniform1i(grid_uniform, grid);
                 glActiveTexture(GL_TEXTURE0);
                 glBindTexture(GL_TEXTURE_EXTERNAL_OES, texture);

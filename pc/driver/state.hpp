@@ -34,7 +34,7 @@ class State {
     std::atomic<unsigned> haptic_owner{}; // 0 none, 1 PC gamepad, 2 phone input.
     void route_haptic(TimedHaptic event);
     void phone_controls(const RawInput &input, uint64_t now);
-    std::atomic<double> ipd_m{0.0639}, render_scale{1}, prediction_ms{40}, recenter_yaw{}, target_lead_ms{4};
+    std::atomic<double> ipd_m{0.0639}, render_scale{1}, foveation{}, prediction_ms{40}, recenter_yaw{}, target_lead_ms{4};
     std::atomic<bool> settings_changed{true}, standby{};
     std::atomic<uint64_t> frames{}, running_start_ns{};
     std::atomic<int64_t> pacing_pending_ns{}; // Phase change still to apply; positive is later.

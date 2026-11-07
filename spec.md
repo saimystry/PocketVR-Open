@@ -36,6 +36,8 @@ PocketVR must work on any PC that can run SteamVR, on AMD, NVIDIA and Intel grap
 - **Audio stays on the PC.** Phone audio streaming is out of scope.
 - **No 6DoF / ARCore.**
 - **60 Hz only.** 90/120 Hz is out of scope for now.
+- **Default headset:** Shinecon G10, using estimated optics until it is measured.
+- **Automatic resolution is off by default.** Each change blanks the picture.
 - **Second-phone controller mode is deferred.**
 - **Installer:** one unsigned setup `.exe`, no certificate purchase. The owner should never handle adb manually.
 - **Desktop UI:** WebView2. **Phone UI:** native Android views with no new dependencies.

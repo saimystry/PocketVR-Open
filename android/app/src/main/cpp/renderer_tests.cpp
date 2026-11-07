@@ -67,6 +67,10 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_pocketvr_NativeTests_rendererOpen(JN
             Settings settings;
             auto viewer = settings.viewer_values();
             viewer["screen_width_m"] = 0.128;
+            // Fixed pixel checks below depend on this view, not on the product defaults.
+            viewer["screen_to_lens_m"] = 0.039;
+            for (const auto *limit : {"fov_left_deg", "fov_right_deg", "fov_top_deg", "fov_bottom_deg"})
+                viewer[limit] = 89;
             viewer["screen_height_m"] = 0.064;
             viewer["inter_lens_distance_m"] = 0.064;
             viewer["screen_to_lens_m"] = 0.032;

@@ -57,6 +57,16 @@ TEST(VideoGuard, EncoderOverloadIsSustainedAndMissingMeasurementsCannotInventHea
     EXPECT_EQ(low.update(1, true, {2, true}, 1, true).fps, 30);
     EXPECT_THROW(StreamLoadGuard(120), std::invalid_argument);
 }
+TEST(VideoGuard, EncoderThatFitsAFrameRecoversFromABriefOverload) {
+    StreamLoadGuard guard(60);
+    guard.update(0, true, {0, true}, 20, true);
+    EXPECT_EQ(guard.update(1500, true, {0, true}, 20, true).fps, 45);
+    // Measured on an RX 590: 14.3 ms fits a 60 fps frame, so it must not stay stuck at 45.
+    guard.update(2000, true, {0, true}, 14.3, true);
+    EXPECT_EQ(guard.update(12000, true, {0, true}, 14.3, true).fps, 60);
+    // Nor may that same load cause a drop in the first place.
+    EXPECT_EQ(guard.update(20000, true, {0, true}, 14.3, true).fps, 60);
+}
 TEST(VideoGuard, CadencePreserves45On60AndPauseDoesNotBuildATimingBacklog) {
     for (const auto limit : {30U, 45U, 60U}) {
         FrameCadence cadence;
@@ -240,13 +250,13 @@ TEST(Menu, ChangesStayInRangeAndClosedMenuDoesNothing) {
     menu.toggle();
     const auto lines = menu.lines(values);
     ASSERT_EQ(lines.size(), 4U);
-    EXPECT_EQ(lines[1], "> EYE SIZE 135%");
+    EXPECT_EQ(lines[1], "> EYE SIZE 100%");
     for (const auto &line : lines)
         EXPECT_LE(line.size(), 42U);
     const auto bigger = menu.input(MenuInput::right, values, schema);
     ASSERT_TRUE(bigger);
     EXPECT_EQ(bigger->key, "display.eye_size");
-    EXPECT_NEAR(bigger->value, 1.4, 1e-9);
+    EXPECT_NEAR(bigger->value, 1.05, 1e-9);
     values["display"]["eye_size"] = 1.6;
     EXPECT_NEAR(menu.input(MenuInput::right, values, schema)->value, 1.6, 1e-9);
     EXPECT_FALSE(menu.input(MenuInput::up, values, schema)); // Wraps to Close.
@@ -283,6 +293,20 @@ TEST(Latency, LogSizeLimitHoldsAcrossSessions) {
     std::filesystem::remove_all(directory, ignored);
 }
 #endif
+TEST(Foveation, PackingIsReversibleAndGivesTheCentreMoreDetail) {
+    for (const double strength : {0.0, 0.25, 0.5, 0.8}) {
+        double previous = -2;
+        for (double position = -1; position <= 1.0001; position += 0.05) {
+            const auto packed = foveation_pack(position, strength);
+            EXPECT_GT(packed, previous); // Never folds the picture over itself.
+            EXPECT_NEAR(foveation_unpack(packed, strength), position, 1e-9);
+            previous = packed;
+        }
+        EXPECT_NEAR(foveation_pack(1, strength), 1, 1e-12); // The whole view still fits.
+        EXPECT_NEAR(foveation_pack(-1, strength), -1, 1e-12);
+    }
+    EXPECT_NEAR(foveation_pack(0.001, 0.5) / 0.001, 1.5, 0.01);
+}
 TEST(Latency, PacingKeepsSmallFramesShortAndLargeFramesInsideTheWindow) {
     const uint64_t interval = 16'000'000;
     const auto window = interval / 2;

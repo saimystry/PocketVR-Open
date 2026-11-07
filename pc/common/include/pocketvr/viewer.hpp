@@ -11,6 +11,16 @@ struct ViewerGeometry {
 };
 // Extra rendered pixels for late rotation; the physical screen/lens aperture
 // remains unchanged. Both the PC projection and phone sampler use this extent.
+// Lenses magnify the middle of each eye, so the screen can show more detail there than
+// an evenly spaced stream provides. Packing gives the middle more of the stream's pixels
+// and the edges fewer. Positions run from -1 to 1 about the lens axis, and strength 0.5
+// means 1.5 times the detail at the centre. The driver and phone shaders repeat these.
+inline double foveation_pack(double position, double strength) {
+    return (1 + strength) * position / (1 + strength * std::abs(position));
+}
+inline double foveation_unpack(double packed, double strength) {
+    return packed / (1 + strength - strength * std::abs(packed));
+}
 inline Projection guarded_projection(const Projection &visible) {
     if (!visible.valid())
         throw std::invalid_argument("Invalid visible projection");

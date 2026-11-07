@@ -84,7 +84,7 @@ class Renderer final {
     struct Config {
         ViewerGeometry geometry{};
         Lens lens{};
-        float strength{0.3F}, size{0.85F}, softness{0.25F};
+        float strength{0.3F}, size{0.85F}, softness{0.25F}, foveation{}, sharpen{};
         bool reprojection{true}, chromatic{}, dynamic{};
         int edge{}, stats{};
         uint64_t revision{};

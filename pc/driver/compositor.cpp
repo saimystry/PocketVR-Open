@@ -2,6 +2,7 @@
 #include <pocketvr/profiles.hpp>
 #include "compositor.hpp"
 #include "boundary.hpp"
+#include <pocketvr/viewer.hpp>
 #include <d3dcompiler.h>
 #include <cstring>
 #include <unordered_set>
@@ -46,17 +47,30 @@ void capture_texture(Gpu &gpu, ID3D11Texture2D *source, const std::filesystem::p
     if (!file) throw std::runtime_error("Cannot save compositor capture");
 }
 constexpr char shader[] = R"(
-cbuffer Layer : register(b0) { float4 bounds; uint opaque; uint manual_srgb; float2 pad; };
+cbuffer Layer : register(b0) { float4 bounds; uint opaque; uint manual_srgb; float2 axis; float strength; float3 pad; };
 Texture2D source : register(t0); SamplerState filter : register(s0);
 struct Vertex { float4 position:SV_Position;float2 uv:TEXCOORD0; };
 Vertex vs(uint id:SV_VertexID) { Vertex o;float2 p=float2(id==1?3:-1,id==2?3:-1);o.position=float4(p,0,1);o.uv=float2((p.x+1)*0.5,(1-p.y)*0.5);return o; }
 float3 decode_srgb(float3 c) { return lerp(c/12.92,pow((c+0.055)/1.055,2.4),step(0.04045,c)); }
-float4 ps(Vertex i):SV_Target { float4 c=source.Sample(filter,lerp(bounds.xy,bounds.zw,i.uv));if(manual_srgb)c.rgb=decode_srgb(c.rgb);if(opaque)c.a=1;return c; }
+float unpack(float e,float c) { float d=e-c;float x=d<0?c:1-c;float n=d/max(x,0.0001);return c+n/(1+strength-strength*abs(n))*x; }
+float4 ps(Vertex i):SV_Target {
+    float2 uv=lerp(bounds.xy,bounds.zw,float2(unpack(i.uv.x,axis.x),unpack(i.uv.y,axis.y)));
+    uint w,h;source.GetDimensions(w,h);float2 size=float2(w,h);
+    float2 dx=ddx(uv),dy=ddy(uv);
+    // Where several source pixels share one output pixel, average them instead of
+    // skipping some. Skipped pixels shimmer, and the packed edges shrink the most.
+    float spread=saturate(max(length(dx*size),length(dy*size))-1)*0.25;
+    float2 a=(dx+dy)*spread,b=(dx-dy)*spread;
+    float4 c=(source.Sample(filter,uv+a)+source.Sample(filter,uv-a)+source.Sample(filter,uv+b)+source.Sample(filter,uv-b))*0.25;
+    if(manual_srgb)c.rgb=decode_srgb(c.rgb);if(opaque)c.a=1;return c;
+}
 )";
 struct Constants {
     float bounds[4];
     uint32_t opaque, manual_srgb;
-    float pad[2];
+    float axis[2];
+    float strength;
+    float pad[3];
 };
 static Com<ID3DBlob> compile(const char *entry, const char *target) {
     Com<ID3DBlob> code, error;
@@ -326,14 +340,20 @@ void Compositor::render(std::span<const Layer> layers, Output &output) {
     context->PSSetConstantBuffers(0, 1, &cb);
     auto *sampler = sampler_.Get();
     context->PSSetSamplers(0, 1, &sampler);
+    const auto geometry = state_.viewer_geometry();
+    const auto strength = static_cast<float>(state_.foveation.load());
     for (size_t i = 0; i < layers.size(); ++i)
         for (size_t eye = 0; eye < 2; ++eye) {
             const auto &layer = layers[i];
             const auto &b = layer.bounds[eye];
+            const auto rendered = guarded_projection(geometry->eyes[eye]);
             const Constants constants{{b.uMin, b.vMin, b.uMax, b.vMax},
                                       i == 0 ? 1U : 0U,
                                       layer.manual_srgb[eye] ? 1U : 0U,
-                                      {0, 0}};
+                                      {static_cast<float>(rendered.left / (rendered.left + rendered.right)),
+                                       static_cast<float>(rendered.up / (rendered.up + rendered.down))},
+                                      strength,
+                                      {0, 0, 0}};
             D3D11_MAPPED_SUBRESOURCE mapped{};
             check(context->Map(constants_.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped),
                   "Compositor constants map failed");

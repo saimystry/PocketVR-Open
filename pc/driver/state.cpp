@@ -79,6 +79,7 @@ void State::apply_settings() {
     viewer_.store(std::make_shared<const ViewerGeometry>(viewer));
     ipd_m.store(settings_.get<double>("display.ipd_mm") / 1000);
     render_scale.store(settings_.get<double>("video.render_scale"));
+    foveation.store(settings_.get<double>("display.foveation"));
     test_pattern.store(settings_.get<bool>("debug.test_pattern"));
     const auto &value = settings_.values().at("tracking").at("prediction_ms");
     prediction_ms.store(value.is_number() ? value.get<double>() : 40.0);

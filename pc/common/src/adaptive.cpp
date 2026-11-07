@@ -27,7 +27,8 @@ GuardDecision StreamLoadGuard::update(uint64_t now, bool enabled, GuardThermal t
             result.reason = cap_ ? "phone thermal status reduces video cadence" : "phone thermal status pauses video";
         } else {
             const bool measurement = encode_fresh && std::isfinite(encode_p95) && encode_p95 >= 0;
-            const bool pressure = cap_ && measurement && encode_p95 > 0.9 * 1000.0 / cap_;
+            // Encoding only limits the frame rate once it takes longer than a whole frame.
+            const bool pressure = cap_ && measurement && encode_p95 > 1000.0 / cap_;
             if (pressure) {
                 recovering_ = false; result.reason = "encoder processing exceeds cadence budget";
                 if (!overloaded_ || now < overload_since_) { overloaded_ = true; overload_since_ = now; }
@@ -40,7 +41,7 @@ GuardDecision StreamLoadGuard::update(uint64_t now, bool enabled, GuardThermal t
                 const unsigned next = cap_ == 0 ? std::min(configured_, 30U) :
                     cap_ == 30 ? std::min(configured_, 45U) : configured_;
                 const bool headroom = cap_ == 0 ? thermal.fresh && thermal.status >= 0 && thermal.status < 4 :
-                    measurement && encode_p95 < 0.8 * 1000.0 / next;
+                    measurement && encode_p95 < 0.92 * 1000.0 / next;
                 if (cap_ < configured_ && next <= thermal_limit && headroom) {
                     result.reason = "waiting for sustained recovery headroom";
                     if (!recovering_ || now < recovery_since_) { recovering_ = true; recovery_since_ = now; }

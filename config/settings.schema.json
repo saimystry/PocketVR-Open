@@ -83,31 +83,35 @@
         },
         "render_scale": {
           "type": "number",
-          "default": 1,
+          "default": 1.2,
           "minimum": 0.5,
           "maximum": 1.5
         },
         "bitrate_mbps": {
           "type": "number",
-          "default": 60,
+          "default": 90,
           "minimum": 10,
           "maximum": 150
         },
         "min_bitrate_mbps": {
           "type": "number",
-          "default": 15,
+          "default": 40,
           "minimum": 10,
           "maximum": 150
         },
         "max_bitrate_mbps": {
           "type": "number",
-          "default": 120,
+          "default": 100,
           "minimum": 10,
           "maximum": 150
         },
         "adaptive": {
           "type": "boolean",
           "default": true
+        },
+        "adaptive_resolution": {
+          "type": "boolean",
+          "default": false
         },
         "slices": {
           "type": "integer",
@@ -132,6 +136,7 @@
         "min_bitrate_mbps",
         "max_bitrate_mbps",
         "adaptive",
+        "adaptive_resolution",
         "slices",
         "send_spread_pct"
       ]
@@ -174,13 +179,25 @@
         },
         "eye_size": {
           "type": "number",
-          "default": 1.35,
+          "default": 1,
           "minimum": 0.7,
           "maximum": 1.6
         },
+        "foveation": {
+          "type": "number",
+          "default": 0.8,
+          "minimum": 0,
+          "maximum": 0.8
+        },
+        "sharpen": {
+          "type": "number",
+          "default": 0.6,
+          "minimum": 0,
+          "maximum": 1
+        },
         "vignette_strength": {
           "type": "number",
-          "default": 0.3,
+          "default": 0,
           "minimum": 0,
           "maximum": 1
         },
@@ -218,6 +235,8 @@
         "ipd_mm",
         "fov_scale",
         "eye_size",
+        "foveation",
+        "sharpen",
         "vignette_strength",
         "vignette_size",
         "vignette_softness",
@@ -232,7 +251,7 @@
       "properties": {
         "profile": {
           "type": "string",
-          "default": "generic_cardboard_v2",
+          "default": "manual",
           "enum": [
             "qr",
             "generic_cardboard_v2",
@@ -259,7 +278,7 @@
         },
         "screen_to_lens_m": {
           "type": "number",
-          "default": 0.039,
+          "default": 0.042,
           "minimum": 0.02,
           "maximum": 0.08
         },
@@ -289,25 +308,25 @@
         },
         "fov_left_deg": {
           "type": "number",
-          "default": 89,
+          "default": 42,
           "minimum": 1,
           "maximum": 89
         },
         "fov_right_deg": {
           "type": "number",
-          "default": 89,
+          "default": 42,
           "minimum": 1,
           "maximum": 89
         },
         "fov_bottom_deg": {
           "type": "number",
-          "default": 89,
+          "default": 42,
           "minimum": 1,
           "maximum": 89
         },
         "fov_top_deg": {
           "type": "number",
-          "default": 89,
+          "default": 42,
           "minimum": 1,
           "maximum": 89
         }

@@ -410,3 +410,19 @@ The phone now follows either landscape direction in VR. A locked direction left 
 ## OpenXR games and the tracking universe (2026-11-05)
 
 War Thunder uses OpenXR and showed its whole world rotated 180 degrees, in its own PC window as well as on the phone. SteamVR's raw, seated and standing poses were upright and the stream was not at fault. The headset now reports tracking universe 2, and the owner confirmed the game then looked correct. Universe 2 already had room data on the test PC, left by ALVR. A PC without that data is untested, and SteamVR still shows its Room Setup notice.
+
+## Sharper text at the same frame rate (2026-11-07)
+
+Lenses magnify the middle of each eye, so the phone can show about 1.5 times more detail there than an evenly spaced 2160x1080 stream carries. A larger stream would cost encode time the RX 590 does not have. Instead the driver packs each eye so its middle gets more of the stream's pixels and its edges fewer, and the phone unpacks it in the shader it already runs. Encoded size and bitrate do not change. Packing is centred on each eye's lens axis and set by `display.foveation`. Both sides must agree, so `hello.protocol` became 3.
+
+The phone also applies a small sharpening filter, set by `display.sharpen`. The driver averages source pixels where it shrinks the picture, because skipping them shimmers.
+
+Defaults now suit a Shinecon G10: an 84 degree visible view, no extra eye scaling, and no vignette. Scaling each eye up stretches pixels, and rendering beyond the lenses spends pixels nobody sees. The optics are estimates, because no measured profile is published. Automatic resolution has its own setting and is off, because each change blanks the picture.
+
+## Frame-rate guard and restart (2026-11-07)
+
+The load guard cut to 45 fps above 90% of a frame and needed under 80% of the next rate to recover, so an RX 590 at 14.3 ms stayed at 45 fps after one brief spike. It now cuts only when encoding takes longer than a whole frame, and recovers below 92%.
+
+Steam ignored its launch link for a while after SteamVR closed, so Restart SteamVR now starts SteamVR's own launcher, found through OpenVR's paths file, about six seconds after it closes. The Steam link is the fallback.
+
+Locked High is a built-in profile that fixes bitrate at 100 Mbps and resolution at 2160x1080 with automatic changes off.

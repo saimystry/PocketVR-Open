@@ -62,12 +62,12 @@ object ViewerProfileChecks {
                 val window = dialog.window!!.decorView
                 val distance = window.findViewWithTag<SeekBar>("viewer_screen_to_lens_m")
                 check(distance != null && distance.max == 600) { "Lens distance is not a 20-80 mm slider" }
-                check(distance.progress == 190) { "Lens distance slider is not at the 39 mm default" }
+                check(distance.progress == 220) { "Lens distance slider is not at the 42 mm default" }
                 check(window.findViewWithTag<SeekBar>("viewer_k1") != null) { "Advanced lens slider is missing" }
                 distance.progress = 0
                 check(context.getSharedPreferences("viewer", Context.MODE_PRIVATE).getString("manual_viewer", null) == existing)
                 window.findViewWithTag<View>("viewer_generic").performClick()
-                check(distance.progress == 190) { "Reset did not restore the lens distance slider" }
+                check(distance.progress == 220) { "Reset did not restore the lens distance slider" }
             }
             instrumentation.waitForIdleSync()
             val screenshot = instrumentation.uiAutomation.takeScreenshot()
