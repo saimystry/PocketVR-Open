@@ -42,7 +42,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $output | Out-Null
           ./scripts/build_installer.ps1 -BuildDirectory $build -Iscc "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" -OutputDirectory $output -PhoneApk $phoneApk
       - name: Upload Windows installer
-        uses: actions/upload-artifact@4
+        uses: actions/upload-artifact@v4
         with:
           name: PocketVR-Windows
           path: ${{ runner.temp }}/pocketvr-output/*.exe
@@ -85,7 +85,7 @@ jobs:
         shell: pwsh
         run: ./scripts/build_android.ps1 -Configuration Release
       - name: Upload Android APK
-        uses: actions/upload-artifact@4
+        uses: actions/upload-artifact@v4
         with:
           name: PocketVR-Android
           path: ${{ runner.temp }}/pocketvr-builds/android/app/outputs/apk/release/*.apk
