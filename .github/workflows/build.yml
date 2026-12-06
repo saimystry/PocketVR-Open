@@ -37,6 +37,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $tools=Join-Path $env:RUNNER_TEMP 'pocketvr-tools'
+          New-Item -ItemType Directory -Force -Path $tools | Out-Null
           $archive=Join-Path $tools 'innosetup.exe'
           Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe -OutFile $archive
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') { throw 'Inno Setup checksum mismatch' }
