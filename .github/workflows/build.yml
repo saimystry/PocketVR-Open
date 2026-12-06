@@ -8,7 +8,7 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: read
+  contents: write
 jobs:
   windows:
     runs-on: windows-2022
@@ -32,6 +32,20 @@ jobs:
       - name: Audit all installed transitive packages
         shell: pwsh
         run: python scripts/license_audit.py --installed "$env:RUNNER_TEMP/pocketvr-builds/vcpkg-installed"
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $env:POCKETVR_BUILD_ROOT="$env:RUNNER_TEMP/pocketvr-builds"
+          $build="$env:POCKETVR_BUILD_ROOT/windows-release"
+          $output="$env:RUNNER_TEMP/pocketvr-output"
+          $phoneApk="$env:RUNNER_TEMP/pocketvr-builds/android/app/outputs/apk/release/app-release-unsigned.apk"
+          New-Item -ItemType Directory -Force -Path $output | Out-Null
+          ./scripts/build_installer.ps1 -BuildDirectory $build -Iscc "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" -OutputDirectory $output -PhoneApk $phoneApk
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@4
+        with:
+          name: PocketVR-Windows
+          path: ${{ runner.temp }}/pocketvr-output/*.exe
   android:
     runs-on: windows-2022
     steps:
@@ -69,7 +83,12 @@ jobs:
           "$tools/gradle-9.8.2/bin" >> $env:GITHUB_PATH
       - name: Build app and native test APKs and audit packaged dependencies
         shell: pwsh
-        run: ./scripts/build_android.ps1
+        run: ./scripts/build_android.ps1 -Configuration Release
+      - name: Upload Android APK
+        uses: actions/upload-artifact@4
+        with:
+          name: PocketVR-Android
+          path: ${{ runner.temp }}/pocketvr-builds/android/app/outputs/apk/release/*.apk
   android-device:
     if: ${{ inputs.android_device_tests }}
     runs-on: [self-hosted, Windows, pocketvr-android-arm64]
