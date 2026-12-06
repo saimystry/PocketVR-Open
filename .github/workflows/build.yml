@@ -32,6 +32,18 @@ jobs:
       - name: Audit all installed transitive packages
         shell: pwsh
         run: python scripts/license_audit.py --installed "$env:RUNNER_TEMP/pocketvr-builds/vcpkg-installed"
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $tools=Join-Path $env:RUNNER_TEMP 'pocketvr-tools'
+          $archive=Join-Path $tools 'innosetup.exe'
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') { throw 'Inno Setup checksum mismatch' }
+          $installDir=Join-Path $tools 'innosetup'
+          New-Item -ItemType Directory -Force -Path $installDir | Out-Null
+          Start-Process -Wait -FilePath $archive -ArgumentList "/VERYSILENT /DIR=$installDir" -PassThru
+          "ISCC=$installDir\ISCC.exe" >> $env:GITHUB_ENV
       - name: Build Windows installer
         shell: pwsh
         run: |
@@ -40,7 +52,7 @@ jobs:
           $output="$env:RUNNER_TEMP/pocketvr-output"
           $phoneApk="$env:RUNNER_TEMP/pocketvr-builds/android/app/outputs/apk/release/app-release-unsigned.apk"
           New-Item -ItemType Directory -Force -Path $output | Out-Null
-          ./scripts/build_installer.ps1 -BuildDirectory $build -Iscc "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" -OutputDirectory $output -PhoneApk $phoneApk
+          ./scripts/build_installer.ps1 -BuildDirectory $build -Iscc $env:ISCC -OutputDirectory $output -PhoneApk $phoneApk
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
